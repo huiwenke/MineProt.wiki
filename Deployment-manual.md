@@ -1,0 +1,34 @@
+# Docker
+Before deployment, please make sure `docker-compose` is installed. Run the following commands, and visit your MineProt site at http://localhost:<port\>.
+```bash
+git clone https://github.com/huiwenke/MineProt.git
+cd MineProt
+toolkit/setup.sh -p <port> -d </path/for/repo>
+```
+# Non-docker
+## Dependencies
+This project and its components depend on the following packages and libraries:
+```
+PHP 5.5.9+ with cURL
+Elasticsearch 7.12.1
+WebServer basic platform (NGINX, Apache, etc.)
+MAXIT 11.100
+```
+
+> So far, we have not successfully installed [MAXIT](https://sw-tools.rcsb.org/apps/MAXIT/index.html) on the Windows platform, which is required by [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter). It means deploying MineProt on Windows will disable its PDB-CIF format converting service.
+
+## Steps
+0. Get all the dependencies ready;
+1. Download the latest [MineProt release](https://github.com/huiwenke/MineProt/releases), and copy all files in the [**web**](https://github.com/huiwenke/MineProt/tree/master/web) folder to your web root directory;
+2. Set these environment variables for your PHP:
+
+| Name             | Description                                    | Example               |
+| ---------------- | ---------------------------------------------- | --------------------- |
+| MP_REPO_PATH     | The directory for storing protein repositories | /var/www/data/        |
+| MP_LOCALHOST     | URL of MineProt site                           | http://127.0.0.1:8080 |
+| MP_ELASTICSEARCH | URL of Elasticsearch                           | http://127.0.0.1:9200 |
+| RCSBROOT         | Parent directory of MAXIT installation         | /opt/maxit            |
+| PATH             | PATH including MAXIT installation directory    | /opt/maxit/bin:$PATH  |
+
+3. Rewrite `/api/es/*` to `/api/es/` and alias `/repo/` to the `MP_REPO_PATH` in your web server config;
+4. Visit your MineProt site at the `MP_LOCALHOST`.
