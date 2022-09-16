@@ -16,7 +16,9 @@ optional arguments:
 ### Workflow
 1. Make temporary folder `MP-Temp-XXXX`;
 2. Scan the `-i` directory and locate result folders;
+   
    > AlphaFold will generate one subdirectory for one prediction in its [`output_dir`](https://github.com/deepmind/alphafold#alphafold-output). Please make sure your `-i` matches your AlphaFold's `--output_dir`.
+
 3. For each result folder:
    - Copy `ranked_0.pdb` to `MP-Temp-XXXX`;
    - Add text *#Added by MineProt toolkit* to the top of `msas/bfd_uniclust_hits.a3m` and modify its sequence identifiers to UniProt protein accessions before copying it to `MP-Temp-XXXX`;
@@ -107,11 +109,11 @@ optional arguments:
         ```
         GET https://www.ebi.ac.uk/proteins/api/proteins/<identifier>
         ```
-        Set `{anno{homolog}}` as the result identifier and extract UniProt, GO & InterPro annotations from UniProt API response into `{anno{description}}`;
+        Set `{anno{homolog}}` as the result identifier and extract **UniProt**, **GO** & **InterPro** annotations from UniProt API response into `{anno{description}}`;
 
    - Send the request to [MineProt Elasticsearch API](https://github.com/huiwenke/MineProt/wiki/API-manual#add) (`--url`):
         ```
-        POST <--url>/<-n>/add/<base64-encoded_A3M_basename>
+        POST <URL>/<N>/add/<base64-encoded_A3M_basename>
         ```
         > The URL of Elasticsearch API is usually at /api/es of your MineProt site.
 ## import2repo.py
@@ -130,9 +132,11 @@ optional arguments:
 1. If `-n` is unset, use basename of `-i` as `-n`;
 2. Enumerate each file in the `-i` directory and send their basename to [MineProt import2repo/check API](https://github.com/huiwenke/MineProt/wiki/API-manual#check):
    ```
-   GET <--url>/check.php?repo=<-n>&name=<file_basename>
+   GET <URL>/check.php?repo=<N>&name=<file_basename>
    ```
    Skip files already existing in target repository, and import others by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
-   > If `-f` is set, all files will be imported without checking.
+
+   > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking.
+
 ## */import.sh
 These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh -h` for their arguments.
