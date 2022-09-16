@@ -73,7 +73,7 @@ optional arguments:
 4. Generate CIF files using [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter).
 
 ### Output
-The same as [alphafold/transform.py](#alphafoldtransformpy).
+The same as [outputs of alphafold/transform.py](#output).
 
 ## import2es.py
 ### Description
@@ -105,11 +105,11 @@ optional arguments:
         }
         ```
         > Please note that your A3M basename will be recognized as protein name.
-   - If `-a` is set, enumerate sequence identifiers and send them to the UniProt API, until annotated homolog is found:
+   - If `-a` is set, enumerate sequence identifiers and send them to the UniProt API, until a UniProtKB registered homolog is found:
         ```
         GET https://www.ebi.ac.uk/proteins/api/proteins/<identifier>
         ```
-        Set `{anno{homolog}}` as the result identifier and extract **UniProt**, **GO** & **InterPro** annotations from UniProt API response into `{anno{description}}`;
+        Set `{anno{homolog}}` to the found homolog, and extract its **UniProt**, **GO** & **InterPro** annotations into `{anno{description}}`;
 
    - Send the request to [MineProt Elasticsearch API](https://github.com/huiwenke/MineProt/wiki/API-manual#add) (`--url`):
         ```
