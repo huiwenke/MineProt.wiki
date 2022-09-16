@@ -1,4 +1,12 @@
 # Scripts
+To improve compatibility, MineProt scripts are coded in native `Python3` as much as possible, but they still depend on following third-party packages:
+```
+numpy
+requests
+```
+Please run `pip3 install -r toolkit/scripts/requirements.txt` to install them.
+
+Operations will be more convenient with a `Bash` shell, as several function-integrated shell scripts are provided.
 ## alphafold/transform.py
 ### Description
 ```
