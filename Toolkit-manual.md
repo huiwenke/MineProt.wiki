@@ -168,4 +168,6 @@ MineProt plugins are developed to extend the functionality of your protein serve
       ```
 3. Add the edited script to TamperMonkey.
 ### Demo
+> Please note the extra **search** button.
+> The sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
 <div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_plugin_seqserver.gif"></div>
