@@ -152,22 +152,29 @@ These shell scripts integrate their corresponding `<AI_system>/transform.py` wit
 # Plugins
 MineProt plugins are developed to extend the functionality of your protein server.
 ## Sequenceserver
-[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface.
+[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
 ### Usage
+#### TamperMonkey plugin
 1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
-2. Edit [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js)
-   - Fill in the URL pattern of target Sequenceserver app behind `// @include`, for example:
+2. Edit [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js):
+   - Fill in the URL pattern of target SequenceServer app behind `// @include`, for example:
+  
       ```javascript
       // @include *://localhost:4567/*
       ```
    - Fill in the URL of your MineProt site as the first argument of `MainFunction()`, for example:
+  
       ```javascript
       (function () {
-          MainFunction("http://localhost", 0);
+         MainFunction("http://localhost", 0);
       })();
       ```
-3. Add the edited script to TamperMonkey.
+3. Add the edited script directly to TamperMonkey.
+***
+#### Embedded
+1. Fill in the URL of your MineProt site as the first argument of `MainFunction()` in [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js);
+2. Add the edited script to `views/report.erb` of your SequenceServer in a `<script>...</script>` tag;
+3. Restart your SequenceServer, and all users can directly access the MineProt search interface of each BLAST hit.
 ### Demo
 > Please note the extra **search** button.
-> The sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
 <div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_plugin_seqserver.gif"></div>
