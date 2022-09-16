@@ -148,3 +148,24 @@ optional arguments:
 
 ## */import.sh
 These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh -h` for their arguments.
+
+# Plugins
+MineProt plugins are developed to extend the functionality of your protein server.
+## Sequenceserver
+[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface.
+### Usage
+1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
+2. Edit [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js)
+   - Fill in the URL pattern of target Sequenceserver app behind `// @include`, for example:
+      ```javascript
+      // @include *://localhost:4567/*
+      ```
+   - Fill in the URL of your MineProt site as the first argument of `MainFunction()`, for example:
+      ```javascript
+      (function () {
+          MainFunction("http://localhost", 0);
+      })();
+      ```
+3. Add the edited script to TamperMonkey.
+### Demo
+<div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_plugin_seqserver.gif"></div>
