@@ -32,3 +32,16 @@ MAXIT 11.100
 
 3. Rewrite `/api/es/*` to `/api/es/` and alias `/repo/` to the `MP_REPO_PATH` in your web server config;
 4. Visit your MineProt site at the `MP_LOCALHOST`.
+
+# Production environment
+If you want to deploy MineProt in production for data sharing with your colleagues and community, please note:
+
+- Remove or set access restrictions to these files:
+    ```
+    web/api/cache/*
+    web/api/es/add.php
+    web/api/es/del.php
+    web/api/import2repo/*
+    web/api/pdb2alphacif/*
+    ```
+- Elasticsearch is a memory guzzler, please allocate at least 8G RAM for your production environment.
