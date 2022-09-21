@@ -34,7 +34,7 @@ MAXIT 11.100
 4. Visit your MineProt site at the `MP_LOCALHOST`.
 
 # Production
-If you want to deploy MineProt in production for data sharing with your colleagues and community, please note:
+If you want to deploy MineProt in production for data sharing with the public, please note:
 
 - Remove or set access restrictions to these files:
   
