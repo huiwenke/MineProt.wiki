@@ -174,7 +174,7 @@ MineProt plugins are developed to extend the functionality of your protein serve
 ***
 #### Embedded
 1. Fill in the URL of your MineProt site as the first argument of `MainFunction()` in [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js);
-2. Add the edited script to `views/report.erb` of your SequenceServer in a `<script>...</script>` tag;
+2. Add the edited script to [views/report.erb](https://github.com/wurmlab/sequenceserver/blob/master/views/report.erb) of your SequenceServer in a `<script>...</script>` tag;
 3. Restart your SequenceServer, and all users can directly access the MineProt search interface of each BLAST hit.
 ### Demo
 > Please note the extra **search** button.
