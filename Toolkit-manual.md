@@ -76,6 +76,7 @@ optional arguments:
 ### Workflow
 1. Make temporary folder `MP-Temp-XXXX`;
 2. Scan the `-i` directory, locate target A3M, PDB and JSON files and copy them to `MP-Temp-XXXX`;
+   
    > Please make sure your `-z` and `-r` matches your ColabFold's `--zip` and `--relax`.
 3. Rename all files in `MP-Temp-XXXX` according to `-n` parameters and move them to the `-o` directory;
 4. Generate CIF files using [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter).
@@ -152,7 +153,7 @@ These shell scripts integrate their corresponding `<AI_system>/transform.py` wit
 # Plugins
 MineProt plugins are developed to extend the functionality of your protein server.
 ## Sequenceserver
-[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
+[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface, which enables users to search their proteins via BLAST. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
 ### Usage
 #### TamperMonkey plugin
 1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
