@@ -25,7 +25,7 @@ MAXIT 11.100
 | Name             | Description                                    | Example               |
 | ---------------- | ---------------------------------------------- | --------------------- |
 | MP_REPO_PATH     | The directory for storing protein repositories | /var/www/data/        |
-| MP_LOCALHOST     | URL of MineProt site                           | http://127.0.0.1:8080 |
+| MP_LOCALHOST     | URL of MineProt site                           | http://127.0.0.1 |
 | MP_ELASTICSEARCH | URL of Elasticsearch                           | http://127.0.0.1:9200 |
 | RCSBROOT         | Parent directory of MAXIT installation         | /opt/maxit            |
 | PATH             | PATH including MAXIT installation directory    | /opt/maxit/bin:$PATH  |
