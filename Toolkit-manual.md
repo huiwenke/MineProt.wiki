@@ -140,6 +140,7 @@ optional arguments:
 ```
 ### Workflow
 1. If `-n` is unset, use basename of `-i` as `-n`;
+   > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
 2. Enumerate each file in the `-i` directory and send their basename to [MineProt import2repo/check API](https://github.com/huiwenke/MineProt/wiki/API-manual#check):
    ```
    GET <URL>/check.php?repo=<N>&name=<file_basename>
