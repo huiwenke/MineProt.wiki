@@ -100,6 +100,7 @@ optional arguments:
 ```
 ### Workflow
 1. If `-n` is unset, use basename of `-i` as `-n`;
+   > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
 2. Read each A3M file in the `-i` directory, get their basenames and contents;
 3. For each A3M file:
    - generate a JSON request body:
