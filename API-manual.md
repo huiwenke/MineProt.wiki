@@ -143,7 +143,7 @@ Check if file to upload already exists in target protein repository.
 ```
 # Cache processing
 ## Clear
-Clear cache for browse page.
+Clear cache for Browse page.
 ### URL
 ```
 /api/cache/clear.php
@@ -155,3 +155,44 @@ Clear cache for browse page.
     "repo": repository name
 }
 ```
+***
+## Get
+Get results from Salign cache.
+### URL
+```
+/api/cache/get.php
+```
+### Request
+`GET`
+```
+{
+    "data_url": base64-encoded path to target Salign cache
+}
+```
+***
+## Salign
+Generate Salign cache and start structure alignment calculation.
+### URL
+```
+/api/cache/salign.php
+```
+### Request
+`POST`
+```
+{
+    "repo": target repository name
+    "search": keywords for restricting the searching scope
+    "rmsd": max RMSD
+    "structure": query structure
+}
+```
+***
+## Update
+Update cache for Browse page and clear Salign cache.
+### URL
+```
+/api/cache/update.php
+```
+### Request
+`GET`
+> This feature is only available on the Linux platform.

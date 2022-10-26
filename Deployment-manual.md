@@ -13,9 +13,10 @@ PHP 5.5.9+ with cURL
 Elasticsearch 7.12.1
 WebServer basic platform (NGINX, Apache, etc.)
 MAXIT 11.100
+US-align (Version 20220924)
 ```
 
-> So far, we have not successfully installed [MAXIT](https://sw-tools.rcsb.org/apps/MAXIT/index.html) on the Windows platform, which is required by [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter). It means deploying MineProt on Windows will disable its PDB-CIF format converting service.
+> So far, we have not successfully installed [MAXIT](https://sw-tools.rcsb.org/apps/MAXIT/index.html) on the Windows platform, which is required by [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter). It means deploying MineProt on non-docker-Windows will disable its PDB-CIF format converting service.
 
 ## Steps
 0. Get all the dependencies ready;
@@ -28,7 +29,7 @@ MAXIT 11.100
 | MP_LOCALHOST     | URL of MineProt site                           | http://127.0.0.1 |
 | MP_ELASTICSEARCH | URL of Elasticsearch                           | http://127.0.0.1:9200 |
 | RCSBROOT         | Parent directory of MAXIT installation         | /opt/maxit            |
-| PATH             | PATH including MAXIT installation directory    | /opt/maxit/bin:$PATH  |
+| PATH             | PATH including installation directories of MAXIT and US-align    | /opt/maxit/bin:/opt/usalign/bin:$PATH  |
 
 3. Rewrite `/api/es/*` to `/api/es/` and alias `/repo/` to the `MP_REPO_PATH` in your web server config;
 4. Visit your MineProt site at the `MP_LOCALHOST`.
@@ -49,3 +50,4 @@ If you want to deploy MineProt in production for data sharing with the public, p
   ```Dockerfile
   ENV ES_JAVA_OPTS="-Xms512m -Xmx512m"
   ```
+- It is recommended to set a scheduled task to update the Browse cache and clear the Salign cache. For Docker or non-docker-Linux deployment, you can use [MineProt Cache Processing API](https://github.com/huiwenke/MineProt/wiki/API-manual#update).
