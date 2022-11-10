@@ -107,10 +107,12 @@ optional arguments:
         ```
         {
             "name": A3M basename
+            "score": model score (Usually pLDDT)
             "seq": protein sequence (Usually in A3M line 3)
             "anno": 
             {
-                "homolog": ""
+                "homolog": homolog accession
+                "database": annotation database (UniProtKB/UniParc)
                 "description": []
             }
         }
