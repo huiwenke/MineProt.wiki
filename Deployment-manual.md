@@ -5,6 +5,14 @@ git clone https://github.com/huiwenke/MineProt.git
 cd MineProt
 toolkit/setup.sh -p <port> -d </path/for/repo>
 ```
+***
+Podman deployment is also supported. Please refer to the following steps:
+
+0. Disable SELinux;
+1. Install `podman-plugins` and `podman-compose`;
+2. Set `network_backend = "cni"` in `/usr/share/containers/containers.conf`;
+3. Run `toolkit/setup.sh -c podman` for deployment.
+
 # Non-docker
 ## Dependencies
 This project and its components depend on the following packages and libraries:
