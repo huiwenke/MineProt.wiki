@@ -100,6 +100,7 @@ optional arguments:
 ```
 ### Workflow
 1. If `-n` is unset, use basename of `-i` as `-n`;
+
    > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
 2. Read each A3M file in the `-i` directory, get their basenames and contents;
 3. For each A3M file:
@@ -118,7 +119,7 @@ optional arguments:
         }
         ```
         > Please note that your A3M basename will be recognized as protein name.
-   - If `-a` is set, enumerate sequence identifiers and send them to the UniProt API, until a UniProtKB registered homolog is found:
+   - If `-a` is set, enumerate sequence identifiers and send them to the UniProt API, until a UniProtKB/UniParc registered homolog is found:
         ```
         GET https://www.ebi.ac.uk/proteins/api/proteins/<identifier>
         ```
@@ -143,13 +144,14 @@ optional arguments:
 ```
 ### Workflow
 1. If `-n` is unset, use basename of `-i` as `-n`;
+
    > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
 2. Enumerate each file in the `-i` directory and send their basename to [MineProt import2repo/check API](https://github.com/huiwenke/MineProt/wiki/API-manual#check):
    ```
    GET <URL>/check.php?repo=<N>&name=<file_basename>
    ```
-   Skip files already existing in target repository, and import others by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
-
+3. Skip files already existing in target repository, and import others by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
+   
    > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking.
 
 ## */import.sh
