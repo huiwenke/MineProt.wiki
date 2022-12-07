@@ -155,12 +155,12 @@ optional arguments:
    > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking.
 
 ## */import.sh
-These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh -h` for their arguments.
+These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh --help` for their arguments.
 
 # Plugins
 MineProt plugins are developed to extend the functionality of your protein server.
-## Sequenceserver
-[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface, which enables users to search their proteins via BLAST. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories.
+## SequenceServer
+[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface, which enables users to search their proteins via BLAST. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories and be added with suffix "**|repo=XXX**" for distinction if you have more than one repository. You can use [msa2seq.sh](https://github.com/huiwenke/MineProt/blob/master/toolkit/scripts/msa2seq.sh) to generate FASTA files for SequenceServer deployment.
 ### Usage
 #### TamperMonkey plugin
 1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
