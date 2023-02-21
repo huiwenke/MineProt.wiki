@@ -30,7 +30,7 @@ optional arguments:
 
 3. For each result folder:
    - Copy `ranked_0.pdb` to `MP-Temp-XXXX`;
-   - Add text *#Added by MineProt toolkit* to the top of `msas/bfd_uniclust_hits.a3m` and modify its sequence identifiers to UniProt protein accessions before copying it to `MP-Temp-XXXX`;
+   - Add text *#Added by MineProt toolkit* to the top of `msas/bfd_uniref_hits.a3m` (or `msas/bfd_uniclust_hits.a3m` for old versions) and modify its sequence identifiers to UniProt protein accessions before copying it to `MP-Temp-XXXX`;
    - Read the `ranking_debug.json` and locate the PKL file for the best model; export vital model scores from it into a JSON file in `MP-Temp-XXXX`;
 4. Rename all files in `MP-Temp-XXXX` according to `-n` parameters and move them to the `-o` directory;
 5. Generate CIF files using [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter).
