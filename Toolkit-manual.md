@@ -7,6 +7,7 @@ requests
 Please run `pip3 install -r toolkit/scripts/requirements.txt` to install them.
 
 Operations will be more convenient with a `Bash` shell, as several function-integrated shell scripts are provided.
+
 ## alphafold/transform.py
 ### Description
 ```
@@ -102,14 +103,14 @@ optional arguments:
 1. If `-n` is unset, use basename of `-i` as `-n`;
 
    > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
-2. Read each A3M file in the `-i` directory, get their basenames and contents;
-3. For each A3M file:
-   - generate a JSON request body:
+2. Read each PDB file in the `-i` directory, get their basenames and contents;
+3. For each PDB file:
+   - read related JSON file and generate a JSON request body:
         ```
         {
-            "name": A3M basename
+            "name": PDB basename
             "score": model score (Usually pLDDT)
-            "seq": protein sequence (Usually in A3M line 3)
+            "seq": protein sequence
             "anno": 
             {
                 "homolog": homolog accession
@@ -118,8 +119,8 @@ optional arguments:
             }
         }
         ```
-        > Please note that your A3M basename will be recognized as protein name.
-   - If `-a` is set, enumerate sequence identifiers and send them to the UniProt API, until a UniProtKB/UniParc registered homolog is found:
+        > Please note that your PDB basename will be recognized as protein name.
+   - If `-a` is set, read related A3M file, enumerate sequence identifiers and send them to the UniProt API, until a UniProtKB/UniParc registered homolog is found:
         ```
         GET https://www.ebi.ac.uk/proteins/api/proteins/<identifier>
         ```
@@ -130,6 +131,7 @@ optional arguments:
         POST <URL>/<N>/add/<base64-encoded_A3M_basename>
         ```
         > The URL of Elasticsearch API is usually at /api/es of your MineProt site.
+
 ## import2repo.py
 ### Description
 ```
