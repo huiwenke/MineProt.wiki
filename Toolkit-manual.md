@@ -188,3 +188,19 @@ MineProt plugins are developed to extend the functionality of your protein serve
 ### Demo
 > Please note the extra **search** button.
 <div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_plugin_seqserver.gif"></div>
+
+## AlphaFill
+[alphafill.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/alphafill.js) is designed for directly sending CIF files from MineProt Search Page to AlphaFill online annotation service.
+### Usage
+#### TamperMonkey plugin
+1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
+2. Edit [alphafill.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/alphafill.js):
+   - Fill in the URL pattern of your MineProt Search Page behind `// @include`, for example:
+  
+      ```javascript
+      // @include *://localhost/search.php*
+      ```
+3. Add the edited script directly to TamperMonkey.
+***
+#### Embedded
+Add this script to [web/search.php](https://github.com/huiwenke/MineProt/blob/master/web/search.php) of your MineProt in a `<script>...</script>` tag.
