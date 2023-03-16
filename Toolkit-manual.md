@@ -137,12 +137,15 @@ optional arguments:
 ```
 Import your proteins into repository.
 
-optional arguments:
-  -h, --help  show this help message and exit
-  -i I        Path to your preprocessed files (A3M, PDB, CIF & JSON). THIS ARGUMENT IS MANDATORY.
-  -n N        MineProt repository name.
-  -f          Force overwrite.
-  --url URL   URL of MineProt import2repo API.
+options:
+  -h, --help         show this help message and exit
+  -i I               Path to your preprocessed A3M files. THIS ARGUMENT IS MANDATORY.
+  -n N               Elasticsearch index name.
+  -a                 Annotate proteins using UniProt API.
+  -f                 Force overwrite.
+  -t T               Threads to use.
+  --max-msa MAX_MSA  Max number of msas to use for annotation.
+  --url URL          URL of MineProt Elasticsearch API.
 ```
 ### Workflow
 1. If `-n` is unset, use basename of `-i` as `-n`;

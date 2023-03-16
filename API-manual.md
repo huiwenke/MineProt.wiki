@@ -14,6 +14,7 @@ Convert PDB to CIF for Mol* visualization.
 ```
 ### Response
 `CIF TEXT`
+
 # Elasticsearch interface
 Transfer requests to Elasticsearch API.
 ## Add
@@ -107,6 +108,7 @@ The `{hits{{hits}}` subset of [Elasticsearch Search API](https://www.elastic.co/
     }...
 ]
 ```
+
 # Import to repository
 Import data to target protein repository.
 ## Check
@@ -141,6 +143,24 @@ Check if file to upload already exists in target protein repository.
     "force": force overwritting or not
 }
 ```
+
+# Salign
+Generate Salign cache and start structure alignment calculation.
+### URL
+```
+/api/salign/
+```
+### Request
+`POST`
+```
+{
+    "repo": target repository name
+    "search": keywords for restricting the searching scope
+    "rmsd": max RMSD
+    "structure": query structure
+}
+```
+
 # Cache processing
 ## Clear
 Clear cache for Browse page.
@@ -167,23 +187,6 @@ Get results from Salign cache.
 ```
 {
     "data_url": base64-encoded path to target Salign cache
-}
-```
-***
-## Salign
-Generate Salign cache and start structure alignment calculation.
-### URL
-```
-/api/cache/salign.php
-```
-### Request
-`POST`
-```
-{
-    "repo": target repository name
-    "search": keywords for restricting the searching scope
-    "rmsd": max RMSD
-    "structure": query structure
 }
 ```
 ***

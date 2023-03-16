@@ -54,7 +54,7 @@ If you want to deploy MineProt in production for data sharing with the public, p
     web/api/import2repo/*
     web/api/pdb2alphacif/*
     ```
-- Elasticsearch is a memory guzzler, please allocate at least 8G RAM for your production environment, or set memory limit in [app/elasticsearch/Dockerfile](https://github.com/huiwenke/MineProt/blob/master/app/elasticsearch/Dockerfile), for example:
+- Elasticsearch is a memory guzzler, please allocate at least 4G RAM for your production environment, or set memory limit in [app/elasticsearch/Dockerfile](https://github.com/huiwenke/MineProt/blob/master/app/elasticsearch/Dockerfile), for example:
   ```Dockerfile
   ENV ES_JAVA_OPTS="-Xms512m -Xmx512m"
   ```
