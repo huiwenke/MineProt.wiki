@@ -160,6 +160,9 @@ Generate Salign cache and start structure alignment calculation.
     "structure": query structure
 }
 ```
+### Response
+`rid` for USalign job
+> Access <mineprot_url>/salign/result.php?rid=\<rid> for results.
 
 # Cache processing
 ## Clear
