@@ -141,6 +141,7 @@ Check if file to upload already exists in target protein repository.
     "repo": target repository name
     "text": base64-encoded file text
     "force": force overwritting or not
+    "gzip": compress files or not
 }
 ```
 

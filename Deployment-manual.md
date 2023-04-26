@@ -26,6 +26,8 @@ US-align (Version 20220924)
 
 > So far, we have not successfully installed [MAXIT](https://sw-tools.rcsb.org/apps/MAXIT/index.html) on the Windows platform, which is required by [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter). It means deploying MineProt on non-docker-Windows will disable its PDB-CIF format converting service.
 
+> If you need to store proteins in FCZ format, please download [foldcomp](https://github.com/steineggerlab/foldcomp).
+
 ## Steps
 0. Get all the dependencies ready;
 1. Download the latest [MineProt release](https://github.com/huiwenke/MineProt/releases), and copy all files in the [**web**](https://github.com/huiwenke/MineProt/tree/master/web) folder to your web root directory;
@@ -52,10 +54,10 @@ If you want to deploy MineProt in production for data sharing with the public, p
     web/api/es/add.php
     web/api/es/del.php
     web/api/import2repo/*
-    web/api/pdb2alphacif/*
     ```
 - Elasticsearch is a memory guzzler, please allocate at least 4G RAM for your production environment, or set memory limit in [app/elasticsearch/Dockerfile](https://github.com/huiwenke/MineProt/blob/master/app/elasticsearch/Dockerfile), for example:
   ```Dockerfile
   ENV ES_JAVA_OPTS="-Xms512m -Xmx512m"
   ```
 - It is recommended to set a scheduled task to update the Browse cache and clear the Salign cache. For Docker or non-docker-Linux deployment, you can use [MineProt Cache Processing API](https://github.com/huiwenke/MineProt/wiki/API-manual#update).
+- If you don't have enough storage resources, you can just store `.pdb.gz` or `.fcz` in your MineProt repositories, while you need to appropriately increase `pm.max_children` in [php-fpm.conf](https://github.com/huiwenke/MineProt/blob/master/config/php/php-fpm.conf).

@@ -144,7 +144,9 @@ options:
   -h, --help  show this help message and exit
   -i I        Path to your preprocessed files (A3M, PDB, CIF & JSON). THIS ARGUMENT IS MANDATORY.
   -n N        MineProt repository name.
+  -m M        Upload mode: 0: all files; 1: without A3M; 2: only PDB & JSON; 3: only PDB.
   -f          Force overwrite.
+  -z          Compress files.
   --url URL   URL of MineProt import2repo API.
 ```
 ### Workflow
@@ -155,9 +157,9 @@ options:
    ```
    GET <URL>/check.php?repo=<N>&name=<file_basename>
    ```
-3. Skip files already existing in target repository, and import others by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
+3. Skip files already existing in target repository, and import files according to `-m` by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
    
-   > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking.
+   > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking. If `-z` is set, all files will be gzip-compressed.<br>In fact, MineProt application can work as usual with only PDB or even FCZ files in repositories. Due to open source licensing issue, MineProt toolkit does not support processing FCZ format. Given the amazing compression power of foldcomp, we recommend you to use `rsync` to upload FCZ files directly.
 
 ## */import.sh
 These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh --help` for their arguments.
