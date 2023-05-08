@@ -61,3 +61,4 @@ If you want to deploy MineProt in production for data sharing with the public, p
   ```
 - It is recommended to set a scheduled task to update the Browse cache and clear the Salign cache. For Docker or non-docker-Linux deployment, you can use [MineProt Cache Processing API](https://github.com/huiwenke/MineProt/wiki/API-manual#update).
 - If you don't have enough storage resources, you can just store `.pdb.gz` or `.fcz` in your MineProt repositories, while you need to appropriately increase `pm.max_children` in [php-fpm.conf](https://github.com/huiwenke/MineProt/blob/master/config/php/php-fpm.conf).
+- If you deposit a very large number (e.g. more than 30,000) of proteins in one repository, it's recommended to set `sys_temp_dir = /dev/shm` in [php.ini](https://github.com/huiwenke/MineProt/blob/master/config/php/php.ini) to speed up browse page caching.
