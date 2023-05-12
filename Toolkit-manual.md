@@ -164,6 +164,36 @@ options:
 ## */import.sh
 These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh --help` for their arguments.
 
+## export.py
+### Description
+```
+Export data from MineProt Search Page.
+
+positional arguments:
+  url         Search URL. THIS ARGUMENT IS MANDATORY.
+              e.g. http://mineprot-demo.bmeonline.cn/search.php?search=dicer
+
+options:
+  -h, --help  show this help message and exit
+  -o O        Path to output folder
+```
+### Workflow
+1. Download `result.json` from [MineProt ES Search API](https://github.com/huiwenke/MineProt/wiki/API-manual#search) hidden in the Search Page to `-o`;
+2. Read `result.json`, make necessary directories in `-o` according to *_index* (MineProt repositories), and download search result files to corresponding directories.
+### Output
+The `-o` directory will have the following structure:
+```
+<output_dir>/
+   result.json
+   <repo1>/
+      <protein1>.a3m <protein1>.json <protein1>.pdb <protein1>.cif
+      <protein2>.a3m <protein2>.json <protein2>.pdb <protein2>.cif
+   <repo2>/
+      <protein3>.a3m <protein3>.json <protein3>.pdb <protein3>.cif
+      ...
+   ...
+```
+
 ## pre4beacon.py
 ### Description
 ```
