@@ -285,3 +285,44 @@ MineProt plugins are developed to extend the functionality of your protein serve
 ***
 #### Embedded
 Add this script to [web/search.php](https://github.com/huiwenke/MineProt/blob/master/web/search.php) of your MineProt in a `<script>...</script>` tag.
+
+## Foldseek to MineProt
+[foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js) is designed to link [Foldseek-App](https://github.com/soedinglab/MMseqs2-App) hits to MineProt search interface.
+### Usage
+#### TamperMonkey plugin
+1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
+2. Edit [foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js):
+   - Fill in the URL pattern of target Foldseek app behind `// @include`, for example:
+  
+      ```javascript
+      // @include *://localhost:8877/*
+      ```
+   - Fill in the URL of your MineProt site as the first argument of `MainFunction()`, for example:
+  
+      ```javascript
+      (function () {
+         MainFunction("http://localhost", 0);
+      })();
+      ```
+3. Add the edited script directly to TamperMonkey.
+***
+#### Embedded
+1. Fill in the URL of your MineProt site as the first argument of `MainFunction()` in [foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js);
+2. Add the edited script to [frontend/index.html](https://github.com/soedinglab/MMseqs2-App/blob/master/frontend/index.html) of your Foldseek-App in a `<script>...</script>` tag;
+3. Re-build the [mmseqs-web-webserver image](https://github.com/soedinglab/MMseqs2-App/blob/master/Dockerfile.frontend).
+
+## MineProt to Foldseek
+[mineprot2foldseek.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/mineprot2foldseek.js) is designed for directly sending PDB files from MineProt Search Page to [search.foldseek.com](https://search.foldseek.com/search).
+### Usage
+#### TamperMonkey plugin
+1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
+2. Edit [mineprot2foldseek.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/mineprot2foldseek.js):
+   - Fill in the URL pattern of your MineProt Search Page behind `// @include`, for example:
+  
+      ```javascript
+      // @include *://localhost/search.php*
+      ```
+3. Add the edited script directly to TamperMonkey.
+***
+#### Embedded
+Add this script to [web/search.php](https://github.com/huiwenke/MineProt/blob/master/web/search.php) of your MineProt in a `<script>...</script>` tag.
