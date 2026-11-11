@@ -1,15 +1,28 @@
+# MineProt Toolkit Manual
+
+The toolkit provides command-line scripts for preprocessing predictions,
+importing files and metadata, exporting results, and integrating external
+search services with MineProt.
+
 # Scripts
-To improve compatibility, MineProt scripts are coded in native `Python3` as much as possible, but they still depend on following third-party packages:
-```
-numpy
-requests
-biopython
-```
-Please run `pip3 install -r toolkit/scripts/requirements.txt` to install them.
 
-Operations will be more convenient with a `Bash` shell, as several function-integrated shell scripts are provided.
+Install the dependencies from the project root:
 
-## alphafold/transform.py
+```bash
+python -m pip install -r toolkit/scripts/requirements.txt
+```
+
+The requirements include `numpy`, `requests`, `biopython` and
+`foldcomp==1.0.0`. The batch repository importer requires Python 3.8 or later;
+use the same Python environment for installation and execution. Its FCZ mode
+uses the Python Foldcomp package directly, without a separate Foldcomp CLI.
+Foldcomp 1.0.0 is MIT-licensed and is supported by the current toolkit.
+
+Examples below are run from `toolkit/scripts/` unless stated otherwise. Set
+`--url` to the appropriate API endpoint when using a remote MineProt server.
+Bash is required for the integrated `*/import.sh` workflows.
+
+## alphafold2/transform.py
 ### Description
 ```
 Preprocess your AlphaFold predictions for curation: pick out top-1 model and
@@ -85,7 +98,7 @@ optional arguments:
 4. Generate CIF files using [MineProt PDB2CIF API](https://github.com/huiwenke/MineProt/wiki/API-manual#pdb-cif-converter).
 
 ### Output
-The same as [outputs of alphafold/transform.py](#output).
+The same as [outputs of alphafold2/transform.py](#output).
 
 ## import2es.py
 ### Description
@@ -97,7 +110,7 @@ optional arguments:
   -i I               Path to your preprocessed A3M files. THIS ARGUMENT IS MANDATORY.
   -n N               Elasticsearch index name.
   -a                 Annotate proteins using UniProt API.
-  -f                 Force overwrite.
+  -f                 Delete the target metadata index before importing.
   -t T               Threads to use.
   --max-msa MAX_MSA  Max number of msas to use for annotation.
   --url URL          URL of MineProt Elasticsearch API.
@@ -131,38 +144,130 @@ optional arguments:
 
    - Send the request to [MineProt Elasticsearch API](https://github.com/huiwenke/MineProt/wiki/API-manual#add) (`--url`):
         ```
-        POST <URL>/<N>/add/<base64-encoded_A3M_basename>
+        POST <URL>/<N>/add/<base64-encoded_protein_name>
         ```
         > The URL of Elasticsearch API is usually at /api/es of your MineProt site.
 
+`import2es.py` currently enumerates local `.pdb` files and reads their companion
+score JSON files; it does not read FCZ files directly. It skips existing document
+IDs. Its `-f` option deletes the entire target metadata index before importing,
+unlike `import2repo.py -f`, which permits same-format file replacement. A
+successful add request returns HTTP 200 with an empty body.
+
 ## import2repo.py
-### Description
-```
-Import your proteins into repository.
 
-options:
-  -h, --help  show this help message and exit
-  -i I        Path to your preprocessed files (A3M, PDB, CIF & JSON). THIS ARGUMENT IS MANDATORY.
-  -n N        MineProt repository name.
-  -m M        Upload mode: 0: all files; 1: without A3M; 2: only PDB & JSON; 3: only PDB.
-  -f          Force overwrite.
-  -z          Compress files.
-  --url URL   URL of MineProt import2repo API.
-```
-### Workflow
-1. If `-n` is unset, use basename of `-i` as `-n`;
+### Purpose
 
-   > Please ensure that your target repository name adheres to the naming standards of Elasticsearch indices.
-2. Enumerate each file in the `-i` directory and send their basename to [MineProt import2repo/check API](https://github.com/huiwenke/MineProt/wiki/API-manual#check):
-   ```
-   GET <URL>/check.php?repo=<N>&name=<file_basename>
-   ```
-3. Skip files already existing in target repository, and import files according to `-m` by [MineProt import2repo API](https://github.com/huiwenke/MineProt/wiki/API-manual#import-to-repository).
-   
-   > The URL of import2repo API is usually at /api/import2repo/ of your MineProt site.<br>If `-f` is set, all files will be imported without checking. If `-z` is set, all files will be gzip-compressed.<br>In fact, MineProt application can work as usual with only PDB or even FCZ files in repositories. Due to open source licensing issue, MineProt toolkit does not support processing FCZ format. Given the amazing compression power of foldcomp, we recommend you to use `rsync` to upload FCZ files directly.
+Import preprocessed files into a MineProt repository using batch preflight
+checks and multipart binary uploads. This script uploads files only; use
+`import2es.py` separately to create their searchable metadata documents.
+
+Upgrade the Web service before using this client. A server without the batch
+API is reported as unsupported; the script does not silently fall back to the
+old per-file protocol.
+
+### Options
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-i PATH` | Required | Directory containing preprocessed files. Only its immediate files are scanned. |
+| `-n NAME` | Input directory name | Target repository. Use a name compatible with the matching Elasticsearch index. |
+| `-m MODE` | `0` | Select files and, in mode 4, compress PDBs to FCZ. See the table below. |
+| `-f` | Off | Replace different content in the **same storage format**. Identical content remains skipped. |
+| `-z` | Off | Store ordinary files as gzip on the server. Incompatible with `-m 4`. |
+| `--url URL` | `http://127.0.0.1/api/import2repo/` | Base URL of the repository import API. |
+| `--batch-files N` | `256` | Maximum files per batch, from 1 to 256. |
+| `--batch-mib M` | `16` | Target multipart batch size in MiB, greater than 0 and at most 64. A larger individual file is sent alone, subject to server limits. |
+| `--workers N` | `2` | Concurrent upload batches, from 1 to 8. |
+
+| Mode | Selected local files | Server representation |
+| --- | --- | --- |
+| `0` | `.a3m`, `.cif`, `.json`, `.pdb` | Original format, or gzip when `-z` is set. |
+| `1` | `.cif`, `.json`, `.pdb` | Original format, or gzip when `-z` is set. |
+| `2` | `.json`, `.pdb` | Original format, or gzip when `-z` is set. |
+| `3` | `.pdb` only | PDB, or gzipped PDB when `-z` is set. |
+| `4` | `.pdb` only | Same-stem `.fcz`, compressed locally with `foldcomp==1.0.0`. |
+
+The selected extensions are case-sensitive. Existing local `.gz` and `.fcz`
+files are not selected by these modes. Local source files are never rewritten,
+and mode 4 does not create intermediate FCZ files on disk.
+
+### Examples
+
+```bash
+# Upload all supported preprocessed files.
+python import2repo.py -i /path/to/preprocessed -n demo
+
+# Keep PDB and JSON files, storing them as gzip on the server.
+python import2repo.py -i /path/to/preprocessed -n demo -m 2 -z
+
+# Compress only local PDBs to FCZ and upload to a remote server.
+python import2repo.py -i /path/to/pdb -n demo -m 4 \
+  --url https://mineprot.example.org/api/import2repo/
+
+# Tune the batch size and number of concurrent uploads.
+python import2repo.py -i /path/to/preprocessed -n demo -m 3 -z \
+  --batch-files 128 --batch-mib 8 --workers 4
+```
+
+Do not combine `-m 4` and `-z`: the client rejects the command before importing.
+The Foldcomp compression interface requires single-chain PDBs. Unsupported or
+multichain inputs are reported as failed, without automatic splitting or a
+fallback to another format. FCZ is lossy; keep the original PDBs if exact
+preservation of coordinates and PDB records is required.
+
+### Workflow and verification
+
+In the endpoint paths below, `<URL>` is `--url` without its trailing slash.
+
+1. Select local files, prepare their binary payloads, and group them by file
+   count and estimated request size. Ordinary files use gzip transport; FCZ
+   files are sent directly. Transport compression is independent of `-z`,
+   which controls server storage.
+2. Send one JSON manifest per batch to `POST <URL>/batch/check`. It includes
+   names, storage formats, sizes and checksums, avoiding one GET per file.
+3. Report unchanged files, existing different content and format conflicts.
+   Send only eligible entries to `POST <URL>/batch` as multipart data, without
+   Base64. If necessary, split uploads to fit the server-advertised body limit.
+4. The server checks length and SHA-256, validates FCZ in an isolated worker,
+   rechecks repository state, and commits each successful file atomically.
+   One failed file does not roll back successful files in the batch. Browse
+   caches are invalidated once per changed batch.
+5. Reuse HTTP connections and retry transient request failures. Print per-file
+   outcomes and a summary; exit nonzero if any file failed.
+
+For ordinary files, hashes describe the uncompressed bytes. An uncompressed
+local PDB can therefore be verified against a server-side `.pdb.gz` when `-z`
+is set. For FCZ, the byte hash verifies transfer integrity, while a second hash
+of its decoded PDB content detects equivalent structures: repeated Foldcomp
+compression is not guaranteed to produce identical bytes. This compares two
+FCZ reconstructions, not an original PDB with its lossy reconstruction.
+
+### Existing files and storage conflicts
+
+| Server state | Result |
+| --- | --- |
+| No matching file | Import. |
+| Same format and matching content | `unchanged`: skip, even with `-f`. |
+| Same format, different content, no `-f` | `exists`: skip without overwriting. |
+| Same format, different content, with `-f` | Replace the file. |
+| Different storage format | Error, even with `-f`. |
+| Multiple same-stem PDB/FCZ variants | Error; resolve the conflicting files first. |
+| Existing `.fcz.gz` | Error; this storage combination is unsupported for imports. |
+
+Server gzip storage requires `-z`; server plain storage requires omitting
+`-z`; server FCZ storage requires `-m 4`. A mismatch produces a message naming
+the server format and the required client option. For a PDB/FCZ structure,
+the server checks `.pdb`, `.pdb.gz`, `.fcz` and `.fcz.gz` variants together.
+Changing formats is an explicit migration, not a side effect of `-f`.
+
+PDB-only and FCZ-only repositories can supply structure viewing and alignment
+through `/api/file/` conversion. Mode 4 does not upload JSON or A3M companions,
+so it does not provide PAE data or MSA-derived metadata by itself. Searchable
+annotations must still be indexed separately.
 
 ## */import.sh
-These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh --help` for their arguments.
+These shell scripts integrate their corresponding `<AI_system>/transform.py` with `import2es.py` and `import2repo.py`. Please try `<AI_system>/import.sh --help` for their arguments. The current AlphaFold2 and ColabFold wrappers invoke the repository importer in its default mode. To choose FCZ mode or customize batching, run preprocessing and metadata indexing first, then invoke `import2repo.py` separately with the desired options.
 
 ## export.py
 ### Description
@@ -180,8 +285,14 @@ options:
 ### Workflow
 1. Download `result.json` from [MineProt ES Search API](https://github.com/huiwenke/MineProt/wiki/API-manual#search) hidden in the Search Page to `-o`;
 2. Read `result.json`, make necessary directories in `-o` according to *_index* (MineProt repositories), and download search result files to corresponding directories.
+The current exporter downloads stored PDB, CIF, JSON and A3M files through
+`/repo/`, including their gzip variants. It does not fetch FCZ files or request
+on-demand FCZ-to-PDB conversion. For an FCZ-only repository, use
+`/api/file/<repo>/<protein>.pdb` to retrieve decoded structures.
+
 ### Output
-The `-o` directory will have the following structure:
+The `-o` directory will have the following structure when the corresponding
+source files are available:
 ```
 <output_dir>/
    result.json
@@ -238,91 +349,204 @@ optional arguments:
 > You can run `docker-compose exec cli snakemake --cores=2` to process your models for 3D-beacons client once this script is done. It's also recommended to directly copy the CIF files in your MineProt repository to `/path/to/3d-beacons-client/data/cif` and [run CLI commands manually](https://github.com/3D-Beacons/3d-beacons-client#running-cli-commands-manually).
 
 # Plugins
-MineProt plugins are developed to extend the functionality of your protein server.
-## SequenceServer
-[sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js) is designed to link [SequenceServer](https://sequenceserver.com) hits to MineProt search interface, which enables users to search their proteins via BLAST. Please note that the sequence identifiers in your BLAST database should match protein names in your MineProt repositories and be added with suffix "**|repo=XXX**" for distinction if you have more than one repository. You can use [msa2seq.sh](https://github.com/huiwenke/MineProt/blob/master/toolkit/scripts/msa2seq.sh) to generate FASTA files for SequenceServer deployment.
-### Usage
-#### TamperMonkey plugin
-1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
-2. Edit [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js):
-   - Fill in the URL pattern of target SequenceServer app behind `// @include`, for example:
-  
-      ```javascript
-      // @include *://localhost:4567/*
-      ```
-   - Fill in the URL of your MineProt site as the first argument of `MainFunction()`, for example:
-  
-      ```javascript
-      (function () {
-         MainFunction("http://localhost", 0);
-      })();
-      ```
-3. Add the edited script directly to TamperMonkey.
-***
-#### Embedded
-1. Fill in the URL of your MineProt site as the first argument of `MainFunction()` in [sequenceserver.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/sequenceserver.js);
-2. Add the edited script to [views/report.erb](https://github.com/wurmlab/sequenceserver/blob/master/views/report.erb) of your SequenceServer in a `<script>...</script>` tag;
-3. Restart your SequenceServer, and all users can directly access the MineProt search interface of each BLAST hit.
-### Demo
-> Please note the extra **search** button.
-<div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_plugin_seqserver.gif"></div>
 
-## AlphaFill
-[alphafill.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/alphafill.js) is designed for directly sending CIF files from MineProt Search Page to AlphaFill online annotation service.
+The JavaScript plugins connect MineProt with sequence and structure search
+services. Choose either a browser userscript installation or a server-side
+embedded installation for each integration; loading both duplicates its buttons.
 
-<div align="center"><img width=75% src="https://raw.githubusercontent.com/huiwenke/imgbed/master/mineprot_alphafill.png"></div>
+| Plugin | Page where it runs | Purpose |
+| --- | --- | --- |
+| `sequenceserver.js` | SequenceServer results | Link BLAST hits to MineProt search. |
+| `alphafill.js` | MineProt search | Upload the displayed structure as CIF to AlphaFill. |
+| `foldseek2mineprot.js` | Foldseek-App results | Link Foldseek hits to MineProt search. |
+| `mineprot2foldseek.js` | MineProt search | Upload the displayed structure as PDB to Foldseek. |
 
-### Usage
-#### TamperMonkey plugin
-1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
-2. Edit [alphafill.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/alphafill.js):
-   - Fill in the URL pattern of your MineProt Search Page behind `// @include`, for example:
-  
-      ```javascript
-      // @include *://localhost/search.php*
-      ```
-3. Add the edited script directly to TamperMonkey.
-***
-#### Embedded
-Add this script to [web/search.php](https://github.com/huiwenke/MineProt/blob/master/web/search.php) of your MineProt in a `<script>...</script>` tag.
+The scripts are in `toolkit/plugins/`. MineProt still serves `/search.php` as a
+browser URL, but its current page template is **`web/templates/search.html`**.
+Do not edit a former `web/search.php` file to customize the Python service.
+
+## Browser userscripts: common setup
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in the browser.
+2. Copy the appropriate file from `toolkit/plugins/` into a new userscript.
+3. Replace its `// @include` placeholder with the URL pattern of the page where
+   it runs, including any nondefault port. For example:
+
+   ```javascript
+   // @include *://localhost:8080/search.php*
+   ```
+
+4. Set the destination service URL in the script's startup function where
+   required, then save and enable the userscript.
+
+Userscript URL metadata affects Tampermonkey only. It does not restrict a
+script loaded through a normal HTML `<script src="...">` tag, so embed plugins
+only on the pages where they are needed.
+
+## Embed plugins in MineProt search
+
+This installation method applies to **AlphaFill** and **MineProt to Foldseek**.
+The Python service exposes `web/assets/` at `/assets/`; `toolkit/plugins/` is
+not served as a Web directory and is not copied into the Web image.
+
+From the project root, copy the desired scripts into the static assets:
+
+```bash
+mkdir -p web/assets/js/plugins
+cp toolkit/plugins/alphafill.js web/assets/js/plugins/alphafill.js
+cp toolkit/plugins/mineprot2foldseek.js web/assets/js/plugins/mineprot2foldseek.js
+```
+
+Edit the copied scripts to select the target services. Their startup calls are:
+
+```javascript
+// In alphafill.js:
+MineProt2AlphaFill("https://alphafill.eu");
+
+// In mineprot2foldseek.js:
+MineProt2Foldseek("https://search.foldseek.com");
+```
+
+In **`web/templates/search.html`**, add the following immediately before
+`</body>`, after the search cards and existing page scripts:
+
+```html
+{% if Search_Result_Num %}
+<script src="/assets/js/plugins/alphafill.js"></script>
+<script src="/assets/js/plugins/mineprot2foldseek.js"></script>
+{% endif %}
+```
+
+Include only the plugins you want. Load each script once per page, not inside
+`search_card.html` or a result loop. The files already contain startup calls;
+do not call their entry functions again. The conditional avoids starting their
+DOM polling on an empty search page. Do not add `type="module"` to these tags;
+the existing scripts use ordinary global functions.
+
+The plugins locate `name="search_result_link"` elements generated by
+`web/templates/search_card.html`. Each element's ID is the extension-free API
+path `/api/file/<repo>/<protein>`. The plugins append `.cif` or `.pdb`, allowing
+the server to supply converted structures even when only FCZ is stored. Keep
+these hooks if you customize the search-card markup.
+
+The current Compose configuration bind-mounts `./web` into the Web container,
+so the host's copied assets and edited template are visible there. The template
+loader normally reloads changed templates; if the server has disabled template
+reloading, restart the Web service. Rebuild before deploying an updated image
+without that source mount. Refresh the browser to reload modified JavaScript.
+
+### AlphaFill
+
+The plugin downloads the search hit's CIF through MineProt and uploads it to
+the configured AlphaFill service, then opens the returned model page. Use
+`alphafill.js` with either the userscript setup or the embedded setup above.
+To use another compatible AlphaFill deployment, change the URL passed to
+`MineProt2AlphaFill()` in the copy you actually load.
+
+### MineProt to Foldseek
+
+The plugin downloads the hit's PDB through MineProt, submits it to the
+configured Foldseek service, and opens the result page. Use
+`mineprot2foldseek.js` with either installation method above. Change the URL
+passed to `MineProt2Foldseek()` for another compatible deployment. Its database
+selection is configured in `AddSeek()`; check those identifiers against your
+target Foldseek installation. Cross-origin uploads require the destination
+service to accept the browser request.
+
+## SequenceServer to MineProt
+
+`sequenceserver.js` adds a MineProt search link to each compatible SequenceServer
+hit. The sequence identifiers in the BLAST database must match searchable
+protein names in MineProt. To distinguish repositories, append a repository
+suffix such as `protein_001|repo=demo` to the identifier and include the protein
+name in its indexed annotation strings.
+
+The older `msa2seq.sh` reference does not correspond to a script in this
+checkout. Prepare the amino-acid FASTA for your BLAST database separately;
+`fsdb2seq.sh` exports Foldseek 3Di sequences and is not an amino-acid FASTA
+replacement for BLAST.
+
+### Tampermonkey
+
+Set the SequenceServer page pattern in `// @include`, for example:
+
+```javascript
+// @include *://localhost:4567/*
+```
+
+Replace the existing startup call with your MineProt base URL, without a
+trailing slash:
+
+```javascript
+(function () {
+    MainFunction("https://mineprot.example.org", 0);
+})();
+```
+
+### Embedded in SequenceServer
+
+1. Configure the MineProt URL in a copy of `sequenceserver.js`.
+2. Serve that copy from SequenceServer's own public/static assets and load it
+   once from the results-page template or its layout, after the result markup.
+   In versions using `views/report.erb`, that file is the legacy insertion
+   point; other releases may use a different results entry or shared layout.
+3. For example, if your asset is served at `/mineprot/sequenceserver.js`, add:
+
+   ```html
+   <script src="/mineprot/sequenceserver.js"></script>
+   ```
+
+4. Restart or rebuild the SequenceServer deployment as required, then verify
+   that its result markup contains `.overview` and `div.hit-links`, which this
+   plugin expects.
+
+This script belongs to SequenceServer, not MineProt's search template. Its
+static asset URL and template location depend on the SequenceServer version
+and deployment; `/mineprot/` above is an example to configure, not a route
+provided by MineProt.
 
 ## Foldseek to MineProt
-[foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js) is designed to link [Foldseek-App](https://github.com/soedinglab/MMseqs2-App) hits to MineProt search interface.
-### Usage
-#### TamperMonkey plugin
-1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
-2. Edit [foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js):
-   - Fill in the URL pattern of target Foldseek app behind `// @include`, for example:
-  
-      ```javascript
-      // @include *://localhost:8877/*
-      ```
-   - Fill in the URL of your MineProt site as the first argument of `MainFunction()`, for example:
-  
-      ```javascript
-      (function () {
-         MainFunction("http://localhost", 0);
-      })();
-      ```
-3. Add the edited script directly to TamperMonkey.
-***
-#### Embedded
-1. Fill in the URL of your MineProt site as the first argument of `MainFunction()` in [foldseek2mineprot.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/foldseek2mineprot.js);
-2. Add the edited script to [frontend/index.html](https://github.com/soedinglab/MMseqs2-App/blob/master/frontend/index.html) of your Foldseek-App in a `<script>...</script>` tag;
-3. Re-build the [mmseqs-web-webserver image](https://github.com/soedinglab/MMseqs2-App/blob/master/Dockerfile.frontend).
 
-## MineProt to Foldseek
-[mineprot2foldseek.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/mineprot2foldseek.js) is designed for directly sending PDB files from MineProt Search Page to [search.foldseek.com](https://search.foldseek.com/search).
-### Usage
-#### TamperMonkey plugin
-1. Install [TamperMonkey plugin](https://www.tampermonkey.net/) to your browser;
-2. Edit [mineprot2foldseek.js](https://raw.githubusercontent.com/huiwenke/MineProt/master/toolkit/plugins/mineprot2foldseek.js):
-   - Fill in the URL pattern of your MineProt Search Page behind `// @include`, for example:
-  
-      ```javascript
-      // @include *://localhost/search.php*
-      ```
-3. Add the edited script directly to TamperMonkey.
-***
-#### Embedded
-Add this script to [web/search.php](https://github.com/huiwenke/MineProt/blob/master/web/search.php) of your MineProt in a `<script>...</script>` tag.
+`foldseek2mineprot.js` changes compatible Foldseek-App hit links to open
+MineProt search. The Foldseek database label must match the MineProt repository
+name. Protein names are derived from the hit titles after removing recognized
+structure-file suffixes; ensure the same names are searchable in MineProt.
+
+### Tampermonkey
+
+Set the Foldseek-App page pattern:
+
+```javascript
+// @include *://localhost:8877/*
+```
+
+Replace the existing startup call with your MineProt base URL:
+
+```javascript
+(function () {
+    MainFunction("https://mineprot.example.org", 0);
+})();
+```
+
+### Embedded in Foldseek-App
+
+1. Configure the MineProt URL in a copy of `foldseek2mineprot.js`.
+2. Add the script to the Foldseek-App frontend build, or serve it from that
+   frontend's public/static directory and reference its deployed URL from the
+   HTML entry. In source layouts using `frontend/index.html`, place the script
+   after the application mount element. Preserve the existing bundler template
+   expressions. See the [upstream HTML entry](https://github.com/soedinglab/MMseqs2-App/blob/master/frontend/index.html).
+3. For example, **after arranging for the frontend to serve this path**, load:
+
+   ```html
+   <script src="/mineprot/foldseek2mineprot.js"></script>
+   ```
+
+4. Rebuild and redeploy the Foldseek frontend image. Confirm that the installed
+   release's hit markup matches the selectors in the plugin, including the
+   `v-table result-table` element and database-label layout.
+
+This script runs in Foldseek-App, not MineProt. Changing only MineProt's
+`web/templates/search.html` will not alter external Foldseek result links.
+Both external-result plugins depend on their host application's HTML structure;
+verify the links after upgrading SequenceServer or Foldseek-App.
