@@ -1,8 +1,10 @@
 # MineProt API Manual
 
 This manual describes the current Python Web service. All paths are relative to
-your MineProt base URL, for example `http://127.0.0.1`. Repository files and
-Elasticsearch metadata are managed separately: uploading a structure does not
+your MineProt base URL. Examples use the local production management service,
+`http://127.0.0.1:8081`. Use your public URL for read operations or the writable
+Web URL in development. Repository files and Elasticsearch metadata are
+managed separately: uploading a structure does not
 create its search document, and indexing a protein does not upload its files.
 
 ## Contents
@@ -36,8 +38,14 @@ create its search document, and indexing a protein does not upload its files.
 - Conversion and single-file import endpoints documented with a trailing slash
   also accept an explicit `index.php` suffix, such as
   `/api/fcz2pdb/index.php`. Batch endpoints use the exact paths shown below.
+- In production (`MP_READ_ONLY=true`), public Web returns **403** for all
+  repository import paths (including preflight and legacy aliases), ES add/delete,
+  `/import.php` and explicit cache clear/update. Use the local management service
+  for those operations. Search/get, file access, conversion, PAE and Salign remain
+  available. This is a service-level rule, independent of forwarded client IP.
 - The application does not implement API authentication. Access control and TLS
-  can be provided by a reverse proxy.
+  can be provided by a reverse proxy. Keep management bound to loopback; see
+  the [production deployment guide](Deployment-manual.md#production-public-read-only-access-and-local-management).
 
 Python examples below use:
 
@@ -51,7 +59,7 @@ from urllib.parse import quote
 
 import requests
 
-BASE = "http://127.0.0.1"
+BASE = "http://127.0.0.1:8081"
 ```
 
 ## 2. Health check
@@ -521,10 +529,10 @@ native crash or timeout.
 
 ```bash
 # Local PDBs -> server-side gzip PDBs.
-python toolkit/scripts/import2repo.py -i /path/to/pdb -n demo -m 3 -z
+python toolkit/scripts/batch/import_repo.py -i /path/to/pdb -n demo -m 3 -z
 
 # Local PDBs -> FCZ files.
-python toolkit/scripts/import2repo.py -i /path/to/pdb -n demo -m 4
+python toolkit/scripts/batch/import_repo.py -i /path/to/pdb -n demo -m 4
 ```
 
 The client defaults to 256 files per batch, a target of approximately 16 MiB
@@ -627,13 +635,24 @@ not a JSON body.
 | `structure` | Yes | Query PDB or mmCIF text, not Base64 and not a file-part upload. |
 | `repo[]` | No | Repository to search. Repeat the field for multiple repositories; omission selects available repositories. |
 | `search` | No | Annotation phrase restricting targets; defaults to empty. |
-| `hinge` | No | Integer from 0 to 9; defaults to 0. Passed to US-align as the hinge option. |
+| `hinge` | No | Integer from 0 to 9; defaults to 0. Used only for single-chain pairs; ignored in complex mode. |
 | `tmscore` | No | TM-score display threshold from 0 to 1; defaults to 0.5. |
 
 Without `search`, targets are the structure names in the selected repository
 directories. With `search`, targets are the annotation search hits, subject to
 the 200-hit search limit. The former `rmsd` parameter is not used by the current
 submission handler.
+
+For each query/target pair, the backend counts polymer chains in the first model.
+If either structure contains more than one polymer chain, it runs US-align with
+`-mm 1 -fast`. Otherwise it uses `-mm 7 -afp -hinge N -fast`. Water and
+non-polymer ligands do not trigger complex mode, and extra models are not
+counted as extra chains. The Detail endpoint uses the same rule.
+
+The browser can read a local PDB/CIF file and submit its contents as `structure`;
+this does not add a multipart file-upload API. The browser file limit is the
+smaller of 20 MiB and one quarter of `MP_MAX_BODY_BYTES`, leaving room for form
+encoding. Direct API requests remain subject to the overall request-body limit.
 
 ```python
 response = requests.post(
@@ -671,7 +690,9 @@ GET /salign/result.php?rid={job-id}&tmscore=0.5
 This returns an HTML results page, not a JSON job-status object. States include
 `queued`, `running`, `packaging`, `complete` and `failed`. Active jobs generally
 return `Refresh: 5` while results are pending. The page includes links to
-alignment files and the completed `result.tar.gz` archive.
+alignment files and the completed `result.tar.gz` archive. The PDBe Mol* 3.12.0
+viewer initially shows the aligned query in gray and the target with its default
+pLDDT display; both structures remain visible.
 
 The results page filters hits using the larger of the two reported TM-scores
 and sorts retained hits by their mean TM-score. `tmscore` changes the displayed
@@ -747,7 +768,9 @@ percent-encode the value for the query string. A full URL with the same path
 shape is also accepted, but its host is not fetched: the JSON is resolved from
 the local repository.
 
-The source JSON must contain a square `pae` matrix and `max_pae`:
+The source JSON must contain a nonempty square `pae` matrix of finite,
+nonnegative numbers. Optional `max_pae` must be finite and positive and defaults
+to **31.75** when absent:
 
 ```json
 {
@@ -756,7 +779,24 @@ The source JSON must contain a square `pae` matrix and `max_pae`:
 }
 ```
 
-**Response:** HTTP `200`, `text/html`, containing the PAE visualization.
+**Response:** HTTP `200`, `text/html`, containing an interactive PAE heatmap,
+chain/token strip and PDBe Mol* 3.12.0 structure viewer. The matrix is directional:
+rows are aligned/reference tokens; columns are scored tokens. Hover inspects a
+pair, click pins it, dragging a box selects two ranges, and dragging along the
+sequence strip selects a range. The page also provides clear/reset controls,
+PAE image export and a JSON download.
+
+For AlphaFold3, preserve `token_chain_ids` and `token_res_ids` alongside `pae`.
+These arrays must match the matrix length and describe the chain and residue ID
+of each token. `atom_chain_ids` and `atom_plddts` can help verify atom order for
+repeated residue tokens, such as ligands. Mapping uses the matching CIF and
+selects only unambiguous positions; affected unmapped tokens have linking
+unavailable while the PAE matrix remains usable. Without token metadata, the
+server attempts sequence-based mapping. If the structure cannot be read,
+PAE still displays with a warning and structure linking disabled.
+
+The page requests its structure through `/api/file/{repo}/{name}.cif?viewer=modern`.
+It resolves JSON locally and never fetches an arbitrary external `data_url` host.
 
 ## 11. Errors
 
@@ -767,6 +807,7 @@ client-error statuses. Do not assume all error bodies are JSON.
 | HTTP status | Typical meaning |
 | --- | --- |
 | `400` | Invalid value, Base64, gzip, structure input, manifest, multipart form or missing JSON field. |
+| `403` | Management operation requested through a read-only public service. |
 | `404` | Missing file, unknown operation, job directory or Elasticsearch document/index. |
 | `409` | Legacy single-file import commit error, including a storage-format conflict. |
 | `413` | Request body exceeds the configured maximum size. |
